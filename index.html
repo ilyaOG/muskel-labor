@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Muskel-Labor • Klasse 6 – Das Gegenspieler-Prinzip</title>
+  <style>
+    /* =========================================
+       DESIGN TOKENS & BASIS-STYLING
+       ========================================= */
+    :root {
+      --bg: #F4F7FB;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+
+      /* Lern-Farben */
+      --agonist: #F97316;       /* Kräftiges Korall-Orange */
+      --agonist-dark: #EA580C;
+      --agonist-bg: #FFF7ED;
+      --agonist-border: #FDBA74;
+
+      --antagonist: #2563EB;    /* Ruhiges Ozeanblau */
+      --antagonist-dark: #1D4ED8;
+      --antagonist-bg: #EFF6FF;
+      --antagonist-border: #93C5FD;
+
+      --success: #10B981;       /* Smaragdgrün */
+      --success-bg: #ECFDF5;
+      --success-border: #6EE7B7;
+
+      --error: #EF4444;
+      --error-bg: #FEF2F2;
+      --error-border: #FCA5A5;
+
+      --warning: #F59E0B;
+      --warning-bg: #FFFBEB;
+
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 92px; /* Platz für Bottom-Nav auf Mobile */
+    }
+
+    h1, h2, h3, h4, p {
+      margin-top: 0;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    /* =========================================
+       KOPFBEREICH & FORTSCHRITT
+       ========================================= */
+    .app-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--agonist), #EF5350);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--warning-bg);
+      border: 1px solid #FDE68A;
+      color: #B45309;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .info-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      min-height: 38px;
+      transition: background 0.15s;
+    }
+
+    .info-btn:active {
+      background: var(--border);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--antagonist), var(--success));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* =========================================
+       STATIONEN-NAVIGATION (Desktop oben, Mobile unten)
+       ========================================= */
+    .station-nav {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .station-nav-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      border-radius: 12px;
+      min-height: 54px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      position: relative;
+      transition: all 0.15s;
+    }
+
+    .nav-tab .tab-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+      transition: all 0.15s;
+    }
+
+    .nav-tab.active {
+      background: var(--antagonist-bg);
+      color: var(--antagonist-dark);
+    }
+
+    .nav-tab.active .tab-num {
+      background: var(--antagonist);
+      border-color: var(--antagonist);
+      color: white;
+    }
+
+    .nav-tab.done .tab-num {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    @media (min-width: 720px) {
+      body {
+        padding-bottom: 40px;
+      }
+      .station-nav {
+        position: static;
+        border-top: none;
+        border-bottom: 1px solid var(--border);
+        box-shadow: none;
+        background: #FAFBFD;
+      }
+      .nav-tab {
+        flex-direction: row;
+        gap: 8px;
+        font-size: 0.88rem;
+        min-height: 48px;
+      }
+      .nav-tab .tab-num {
+        margin-bottom: 0;
+      }
+    }
+
+    /* =========================================
+       HAUPTBEREICH & KARTEN
+       ========================================= */
+    .main-container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .station-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .station-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .station-header {
+      margin-bottom: 16px;
+    }
+
+    .station-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--antagonist);
+      background: var(--antagonist-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .station-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .station-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+
+    /* =========================================
+       BUTTONS & INTERAKTIVE ELEMENTE
+       ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.98rem;
+      font-weight: 700;
+      transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--antagonist);
+      color: white;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--antagonist-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-agonist {
+      background: var(--agonist);
+      color: white;
+      box-shadow: 0 3px 10px rgba(249, 115, 22, 0.25);
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: #CBD5E1;
+      background: #F8FAFC;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* =========================================
+       STATION 1: MUSKEL-LABOR
+       ========================================= */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      min-height: 48px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: white;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .svg-stage {
+      background: linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+    }
+
+    .slider-controls {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--antagonist-border), var(--agonist-border));
+      outline: none;
+      margin: 8px 0 14px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: white;
+      border: 4px solid var(--antagonist);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: white;
+      border: 4px solid var(--antagonist);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    .live-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .live-cards {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .muscle-info-card {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .muscle-info-card.is-agonist {
+      background: var(--agonist-bg);
+      border-color: var(--agonist);
+    }
+
+    .muscle-info-card.is-antagonist {
+      background: var(--antagonist-bg);
+      border-color: var(--antagonist-border);
+    }
+
+    .role-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .is-agonist .role-pill {
+      background: var(--agonist);
+      color: white;
+    }
+
+    .is-antagonist .role-pill {
+      background: var(--antagonist);
+      color: white;
+    }
+
+    .muscle-info-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .muscle-info-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* 3-Schritt-Kette */
+    .chain-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .chain-steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .chain-step-btn {
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: white;
+      min-height: 76px;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .chain-step-btn.unlocked {
+      border-color: var(--antagonist);
+      background: var(--antagonist-bg);
+    }
+
+    .chain-step-btn.active-step {
+      border-color: var(--success);
+      background: var(--success-bg);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chain-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--text);
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .active-step .chain-num {
+      background: var(--success);
+    }
+
+    .merksatz-box {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+      border-left: 5px solid var(--agonist);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .merksatz-box h4 {
+      color: var(--agonist-dark);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    /* =========================================
+       STATION 2: BILDBESCHRIFTUNG
+       ========================================= */
+    .round-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .round-pill {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 2px solid transparent;
+    }
+
+    .round-pill.active {
+      background: var(--antagonist-bg);
+      color: var(--antagonist-dark);
+      border-color: var(--antagonist);
+    }
+
+    .round-pill.completed {
+      background: var(--success-bg);
+      color: #065F46;
+      border-color: var(--success);
+    }
+
+    .label-targets-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (min-width: 600px) {
+      .label-targets-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .target-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      min-height: 54px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed #94A3B8;
+      background: #F8FAFC;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .target-slot.selected-slot {
+      border-color: var(--antagonist);
+      border-style: solid;
+      background: var(--antagonist-bg);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .target-slot.filled {
+      border-style: solid;
+      border-color: var(--antagonist);
+      background: white;
+    }
+
+    .target-slot.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .target-slot.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    .slot-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--text);
+      color: white;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .slot-text {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .slot-placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+
+    .chip-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .word-chip {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: white;
+      border: 2px solid #CBD5E1;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+    }
+
+    .word-chip.selected {
+      background: var(--antagonist);
+      border-color: var(--antagonist);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .word-chip.used {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       STATION 3: WARUM-WERKSTATT
+       ========================================= */
+    .order-item {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      min-height: 54px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: white;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s;
+    }
+
+    .order-item.picked {
+      border-color: var(--antagonist);
+      background: var(--antagonist-bg);
+    }
+
+    .order-item.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .order-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .picked .order-num {
+      background: var(--antagonist);
+      border-color: var(--antagonist);
+      color: white;
+    }
+
+    .speech-bubble {
+      background: #FEF2F2;
+      border: 2px solid #FECACA;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .speech-bubble strong {
+      color: #B91C1C;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      min-height: 52px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: white;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+      transition: all 0.15s;
+    }
+
+    .choice-btn:active {
+      background: var(--bg);
+    }
+
+    .choice-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #065F46;
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: #991B1B;
+    }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.93rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback-box.ok {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: #065F46;
+    }
+
+    .feedback-box.bad {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: #991B1B;
+    }
+
+    /* =========================================
+       STATION 4: MIX-TRAINER (LEITNER)
+       ========================================= */
+    .trainer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .queue-badge {
+      background: var(--antagonist-bg);
+      color: var(--antagonist-dark);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .retry-badge {
+      background: var(--agonist-bg);
+      color: var(--agonist-dark);
+      border: 1px solid var(--agonist-border);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .flashcard-answer {
+      background: #F8FAFC;
+      border: 2px solid var(--antagonist-border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin: 14px 0;
+      display: none;
+    }
+
+    .flashcard-answer.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* =========================================
+       STATION 5: PROBE-TEST & 3-TAGE-PLAN
+       ========================================= */
+    .test-section {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+
+    .test-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .inline-select {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 2px solid #CBD5E1;
+      background: white;
+      color: var(--text);
+      margin: 4px 2px;
+    }
+
+    .inline-select.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .inline-select.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    textarea.test-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      font-family: inherit;
+      font-size: 0.96rem;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--success);
+      flex-shrink: 0;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .plan-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .plan-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: white;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .plan-card.checked {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    /* =========================================
+       MODAL (LERN-WISSENSCHAFT & RESET)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      border-radius: var(--radius);
+      max-width: 540px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .science-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px 0;
+    }
+
+    .science-list li {
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Konfetti */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      z-index: 200;
+      pointer-events: none;
+      animation: confettiFall 2.6s linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================
+       KOPFBEREICH
+       ========================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">💪</div>
+          <div>
+            <h1 class="brand-title">Muskel-Labor • Klasse 6</h1>
+            <div class="brand-sub">Das Gegenspieler-Prinzip</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="star-badge" title="Gesammelte Sterne">
+            <span>⭐</span>
+            <span id="starCount">0</span>
+          </div>
+          <button class="info-btn" id="openScienceBtn" aria-label="Lern-Wissenschaft und Einstellungen">
+            <span>🧠</span>
+            <span>Info</span>
+          </button>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">0%</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================
+       STATIONEN-NAVIGATION
+       ========================================= -->
+  <nav class="station-nav" aria-label="Lernstationen">
+    <div class="station-nav-inner">
+      <button class="nav-tab active" data-station="1">
+        <span class="tab-num" id="tabNum1">1</span>
+        <span>Entdecken</span>
+      </button>
+      <button class="nav-tab" data-station="2">
+        <span class="tab-num" id="tabNum2">2</span>
+        <span>Beschriften</span>
+      </button>
+      <button class="nav-tab" data-station="3">
+        <span class="tab-num" id="tabNum3">3</span>
+        <span>Warum-Check</span>
+      </button>
+      <button class="nav-tab" data-station="4">
+        <span class="tab-num" id="tabNum4">4</span>
+        <span>Mix-Trainer</span>
+      </button>
+      <button class="nav-tab" data-station="5">
+        <span class="tab-num" id="tabNum5">5</span>
+        <span>Probe-Test</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================
+       HAUPTINHALT
+       ========================================= -->
+  <main class="main-container">
+
+    <!-- =======================================
+         STATION 1: ENTDECKEN (DUAL CODING)
+         ======================================= -->
+    <section class="station-panel active" id="station-1">
+      <div class="station-header">
+        <span class="station-tag">Station 1 • Dual Coding</span>
+        <h2 class="station-title">Interaktives Muskel-Labor</h2>
+        <p class="station-desc">Bewege Arm und Bein selbst und beobachte genau, welcher Muskel zieht und welcher locker lässt.</p>
+      </div>
+
+      <div class="card">
+        <div class="mode-switch">
+          <button class="mode-btn active" id="modeArmBtn">💪 Arm</button>
+          <button class="mode-btn" id="modeLegBtn">🦵 Bein</button>
+        </div>
+
+        <div class="svg-stage">
+          <!-- ARM SVG -->
+          <svg id="armSvg" viewBox="0 0 320 280" aria-label="Interaktives Arm-Modell">
+            <!-- Hintergrund-Beschriftung -->
+            <text x="16" y="24" font-size="12" font-weight="700" fill="#64748B">HINTEN</text>
+            <text x="255" y="24" font-size="12" font-weight="700" fill="#64748B">VORNE</text>
+
+            <!-- Oberarmknochen (Humerus) -->
+            <line x1="125" y1="45" x2="125" y2="165" stroke="#CBD5E1" stroke-width="18" stroke-linecap="round"/>
+            <line x1="125" y1="45" x2="125" y2="165" stroke="#F8FAFC" stroke-width="10" stroke-linecap="round"/>
+
+            <!-- Unterarmknochen (dreht sich um 125,165) -->
+            <line id="armForearmBone" x1="125" y1="165" x2="150" y2="260" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+            <line id="armForearmBoneInner" x1="125" y1="165" x2="150" y2="260" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+
+            <!-- Hand -->
+            <circle id="armHand" cx="150" cy="260" r="14" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+
+            <!-- Schulter- & Ellenbogengelenk -->
+            <circle cx="125" cy="45" r="13" fill="#94A3B8"/>
+            <circle cx="125" cy="165" r="12" fill="#94A3B8"/>
+            <circle cx="125" cy="165" r="5" fill="#FFFFFF"/>
+
+            <!-- TRIZEPS (Hinten / Links) -->
+            <line id="triTendonTop" x1="117" y1="52" x2="108" y2="75" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <line id="triTendonBot" x1="108" y1="145" x2="112" y2="174" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <path id="tricepsPath" d="" fill="#2563EB" stroke="#1E3A8A" stroke-width="2" opacity="0.92"/>
+            <!-- Zug-Pfeile Trizeps -->
+            <g id="triArrows" opacity="0">
+              <text x="72" y="102" font-size="16" font-weight="900" fill="#FFFFFF">↓</text>
+              <text x="72" y="128" font-size="16" font-weight="900" fill="#FFFFFF">↑</text>
+            </g>
+
+            <!-- BIZEPS (Vorne / Rechts) -->
+            <line id="biTendonTop" x1="133" y1="52" x2="142" y2="75" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <line id="biTendonBot" x1="142" y1="145" x2="148" y2="190" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <path id="bicepsPath" d="" fill="#F97316" stroke="#9A3412" stroke-width="2" opacity="0.92"/>
+            <!-- Zug-Pfeile Bizeps -->
+            <g id="biArrows" opacity="1">
+              <text x="152" y="102" font-size="16" font-weight="900" fill="#FFFFFF">↓</text>
+              <text x="152" y="128" font-size="16" font-weight="900" fill="#FFFFFF">↑</text>
+            </g>
+
+            <!-- Beschriftungen im Bild -->
+            <text x="16" y="114" font-size="13" font-weight="800" fill="#1E293B">Trizeps</text>
+            <text x="16" y="130" font-size="11" fill="#64748B">(Strecker)</text>
+
+            <text x="215" y="108" font-size="13" font-weight="800" fill="#1E293B">Bizeps</text>
+            <text x="215" y="124" font-size="11" fill="#64748B">(Beuger)</text>
+
+            <!-- Sehnen-Hinweis -->
+            <text x="215" y="64" font-size="11" font-weight="700" fill="#475569">← Sehne (weiß)</text>
+          </svg>
+
+          <!-- BEIN SVG -->
+          <svg id="legSvg" viewBox="0 0 320 280" style="display:none;" aria-label="Interaktives Bein-Modell">
+            <text x="16" y="24" font-size="12" font-weight="700" fill="#64748B">HINTEN</text>
+            <text x="255" y="24" font-size="12" font-weight="700" fill="#64748B">VORNE</text>
+
+            <!-- Oberschenkelknochen -->
+            <line x1="165" y1="42" x2="165" y2="160" stroke="#CBD5E1" stroke-width="20" stroke-linecap="round"/>
+            <line x1="165" y1="42" x2="165" y2="160" stroke="#F8FAFC" stroke-width="11" stroke-linecap="round"/>
+
+            <!-- Unterschenkelknochen (beugt nach HINTEN/LINKS) -->
+            <line id="legShinBone" x1="165" y1="160" x2="165" y2="255" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+            <line id="legShinBoneInner" x1="165" y1="160" x2="165" y2="255" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+
+            <!-- Fuß -->
+            <circle id="legFoot" cx="165" cy="255" r="14" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+
+            <!-- Hüfte & Knie -->
+            <circle cx="165" cy="42" r="14" fill="#94A3B8"/>
+            <circle cx="165" cy="160" r="13" fill="#94A3B8"/>
+            <circle cx="165" cy="160" r="5" fill="#FFFFFF"/>
+
+            <!-- BEUGER (Hinten / Links) -->
+            <line id="hamTendonTop" x1="155" y1="50" x2="146" y2="74" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <line id="hamTendonBot" x1="146" y1="142" x2="150" y2="188" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <path id="hamPath" d="" fill="#2563EB" stroke="#1E3A8A" stroke-width="2" opacity="0.92"/>
+
+            <!-- STRECKER (Vorne / Rechts) -->
+            <line id="quadTendonTop" x1="175" y1="50" x2="184" y2="74" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <line id="quadTendonBot" x1="184" y1="142" x2="178" y2="182" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <path id="quadPath" d="" fill="#F97316" stroke="#9A3412" stroke-width="2" opacity="0.92"/>
+
+            <!-- Beschriftungen -->
+            <text x="14" y="106" font-size="13" font-weight="800" fill="#1E293B">Beuger</text>
+            <text x="14" y="122" font-size="11" fill="#64748B">(Oberschenkel hinten)</text>
+
+            <text x="230" y="106" font-size="13" font-weight="800" fill="#1E293B">Strecker</text>
+            <text x="230" y="122" font-size="11" fill="#64748B">(vorne!)</text>
+          </svg>
+        </div>
+
+        <div class="slider-controls">
+          <div class="slider-labels">
+            <span id="sliderLabelLeft">Strecken</span>
+            <span id="sliderStatus" style="color: var(--agonist-dark);">Gebeugt</span>
+            <span id="sliderLabelRight">Beugen</span>
+          </div>
+          <input type="range" id="muscleSlider" min="0" max="100" value="80" aria-label="Muskel beugen oder strecken">
+          <div class="btn-row">
+            <button class="btn btn-outline" style="flex:1;" id="quickExtendBtn">↔️ Strecken</button>
+            <button class="btn btn-agonist" style="flex:1;" id="quickFlexBtn">💪 Beugen</button>
+          </div>
+        </div>
+
+        <div class="live-cards">
+          <div class="muscle-info-card is-agonist" id="cardMuscleA">
+            <span class="role-pill" id="roleA">Agonist (zieht)</span>
+            <div class="muscle-info-title" id="titleA">Bizeps (vorne • Beuger)</div>
+            <p class="muscle-info-desc" id="descA">Zieht sich zusammen → wird <strong>kürzer und dicker</strong>.</p>
+          </div>
+          <div class="muscle-info-card is-antagonist" id="cardMuscleB">
+            <span class="role-pill" id="roleB">Antagonist (locker)</span>
+            <div class="muscle-info-title" id="titleB">Trizeps (hinten • Strecker)</div>
+            <p class="muscle-info-desc" id="descB">Lässt locker & wird gedehnt → wird <strong>länger und dünner</strong>.</p>
+          </div>
+        </div>
+
+        <div id="legHintBox" style="display:none; background:#EFF6FF; border-left:4px solid var(--antagonist); padding:12px 14px; border-radius:10px; font-size:0.9rem; margin-bottom:14px;">
+          <strong>Achtung, Test-Falle!</strong> Am Bein ist es genau <strong>umgekehrt</strong> zum Arm: Der <strong>Strecker</strong> sitzt <strong>vorne</strong> am Oberschenkel, der <strong>Beuger</strong> sitzt <strong>hinten</strong>.
+        </div>
+      </div>
+
+      <!-- 3-SCHRITT-KETTE SEHNEN -->
+      <div class="card">
+        <h3 style="margin-bottom:6px;">🔗 Wie bewegt der Muskel den Knochen?</h3>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:10px;">Tippe die 3 Schritte der Reihe nach an (1 → 2 → 3):</p>
+        <div class="chain-steps">
+          <button class="chain-step-btn unlocked" id="chainBtn1" data-step="1">
+            <div class="chain-num">1</div>
+            <div style="font-weight:800;">Muskel zieht</div>
+            <div style="font-size:0.84rem; color:var(--text-muted);">Wird kürzer & dicker</div>
+          </button>
+          <button class="chain-step-btn" id="chainBtn2" data-step="2">
+            <div class="chain-num">2</div>
+            <div style="font-weight:800;">Sehne zieht</div>
+            <div style="font-size:0.84rem; color:var(--text-muted);">Verbindet Muskel & Knochen</div>
+          </button>
+          <button class="chain-step-btn" id="chainBtn3" data-step="3">
+            <div class="chain-num">3</div>
+            <div style="font-weight:800;">Knochen bewegt sich</div>
+            <div style="font-size:0.84rem; color:var(--text-muted);">Dreht sich im Gelenk</div>
+          </button>
+        </div>
+        <div class="feedback-box ok" id="chainFeedback">
+          ✅ <strong>Perfekt!</strong> Muskeln sind immer über feste <strong>Sehnen</strong> mit den Knochen verbunden: <em>Muskel zieht an Sehne → Sehne zieht an Knochen → Knochen bewegt sich.</em>
+        </div>
+      </div>
+
+      <div class="merksatz-box">
+        <h4>⭐ Wichtigster Merksatz (Gegenspieler-Prinzip)</h4>
+        <p style="margin:0; font-size:0.95rem;">
+          Muskeln können <strong>nur ZIEHEN</strong>, niemals drücken! Deshalb braucht jeder Muskel einen <strong>Gegenspieler</strong>. Der Muskel, der gerade zieht, heißt <strong>Agonist</strong>. Der Muskel, der gerade locker lässt, heißt <strong>Antagonist</strong>.
+        </p>
+      </div>
+
+      <button class="btn btn-success btn-full" id="completeS1Btn">
+        Station 1 abschließen → Weiter zu Station 2
+      </button>
+    </section>
+
+    <!-- =======================================
+         STATION 2: BESCHRIFTEN (ACTIVE RECALL)
+         ======================================= -->
+    <section class="station-panel" id="station-2">
+      <div class="station-header">
+        <span class="station-tag">Station 2 • Visuelles Active Recall</span>
+        <h2 class="station-title">Bildbeschriftung für den Test</h2>
+        <p class="station-desc">Tippe erst einen Wort-Chip an und danach das passende Feld (oder umgekehrt). Zum Entfernen einfach auf das Feld tippen.</p>
+      </div>
+
+      <div class="card">
+        <div class="round-pills">
+          <button class="round-pill active" id="s2Round1Btn">Runde 1: Arm (Beugen)</button>
+          <button class="round-pill" id="s2Round2Btn">Runde 2: Strecken & Bein</button>
+        </div>
+
+        <h3 id="s2RoundTitle" style="margin-bottom:10px; font-size:1.08rem;">Runde 1: Der Arm wird gebeugt</h3>
+
+        <!-- SVG für Station 2 -->
+        <div class="svg-stage" id="s2SvgContainer"></div>
+
+        <!-- Ziel-Felder -->
+        <div class="label-targets-grid" id="s2Targets"></div>
+
+        <!-- Wort-Chips -->
+        <div style="font-weight:700; font-size:0.88rem; color:var(--text-muted); margin-bottom:6px;">Wort-Chips (antippen):</div>
+        <div class="chip-bank" id="s2Chips"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" style="flex:2;" id="s2CheckBtn">✅ Prüfen</button>
+          <button class="btn btn-outline" style="flex:1; display:none;" id="s2SolveBtn">💡 Lösung</button>
+        </div>
+
+        <div class="feedback-box" id="s2Feedback"></div>
+      </div>
+
+      <button class="btn btn-success btn-full" id="completeS2Btn" style="display:none;">
+        Station 2 abschließen → Weiter zu Station 3
+      </button>
+    </section>
+
+    <!-- =======================================
+         STATION 3: WARUM-WERKSTATT & FEHLERSUCHER
+         ======================================= -->
+    <section class="station-panel" id="station-3">
+      <div class="station-header">
+        <span class="station-tag">Station 3 • Warum-Fragen & Fehlersuche</span>
+        <h2 class="station-title">Warum-Werkstatt</h2>
+        <p class="station-desc">Wer Fehler erklären kann, hat das Thema wirklich verstanden – eine der wirksamsten Lernmethoden überhaupt!</p>
+      </div>
+
+      <!-- TEIL A: WIRKUNGSKETTE -->
+      <div class="card">
+        <h3 style="margin-bottom:6px;">A) Wirkungskette bauen</h3>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:12px;">Tippe die 3 Schritte in der richtigen Reihenfolge an (1 → 2 → 3):</p>
+        <div id="s3OrderList"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-outline" id="s3OrderResetBtn">↺ Neu ordnen</button>
+        </div>
+        <div class="feedback-box" id="s3OrderFeedback"></div>
+      </div>
+
+      <!-- TEIL B: FEHLERSUCHER -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">B) Du bist die Lehrkraft! Finde Max’ Fehler</h3>
+          <span class="queue-badge" id="s3ErrorCounter">1 / 4</span>
+        </div>
+        <div class="speech-bubble" id="s3ErrorQuote"></div>
+        <p style="font-weight:700; font-size:0.92rem; margin-bottom:10px;">Warum liegt Max falsch? Wähle die richtige Erklärung:</p>
+        <div id="s3ErrorChoices"></div>
+        <div class="feedback-box" id="s3ErrorFeedback"></div>
+        <button class="btn btn-primary btn-full" id="s3NextErrorBtn" style="display:none; margin-top:12px;">Nächster Fehler →</button>
+      </div>
+
+      <!-- TEIL C: KURZ ERKLÄRT -->
+      <div class="card">
+        <h3 style="margin-bottom:6px;">C) Test-Klassiker: Warum braucht jeder Muskel einen Gegenspieler?</h3>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:12px;">Überlege kurz im Kopf, wie du es erklären würdest. Wähle dann die <strong>2 richtigen Satzbausteine</strong> aus:</p>
+        <div id="s3WhyChoices"></div>
+        <div class="feedback-box" id="s3WhyFeedback"></div>
+      </div>
+
+      <button class="btn btn-success btn-full" id="completeS3Btn">
+        Station 3 abschließen → Weiter zu Station 4
+      </button>
+    </section>
+
+    <!-- =======================================
+         STATION 4: MIX-TRAINER (INTERLEAVING + LEITNER)
+         ======================================= -->
+    <section class="station-panel" id="station-4">
+      <div class="station-header">
+        <span class="station-tag">Station 4 • Interleaving & Wiederholung</span>
+        <h2 class="station-title">Schlauer Mix-Trainer</h2>
+        <p class="station-desc">Alle Themen bunt gemischt! Was noch unsicher ist, kommt automatisch in 2–3 Aufgaben nochmal dran – bis du alles sicher kannst.</p>
+      </div>
+
+      <div class="card" id="s4ActiveCard">
+        <div class="trainer-meta">
+          <span class="queue-badge" id="s4QueueCount">Noch 12 Karten bis Meister-Status</span>
+          <span class="retry-badge" id="s4RetryBadge" style="display:none;">🔁 Wiederholungs-Chance!</span>
+        </div>
+
+        <div id="s4CardTypeTag" style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;"></div>
+        <h3 id="s4Question" style="font-size:1.15rem; margin-bottom:14px;"></h3>
+
+        <div id="s4InteractiveArea"></div>
+        <div class="feedback-box" id="s4Feedback"></div>
+        <button class="btn btn-primary btn-full" id="s4NextBtn" style="display:none; margin-top:14px;">Weiter →</button>
+      </div>
+
+      <div class="card" id="s4DoneCard" style="display:none; text-align:center;">
+        <div style="font-size:3rem; margin-bottom:8px;">🏆</div>
+        <h3>Meister-Status erreicht!</h3>
+        <p style="color:var(--text-muted);">Du hast alle 12 Mix-Aufgaben sicher gemeistert. Jetzt bist du bereit für den Probe-Test!</p>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn btn-outline" id="s4RestartBtn">🔁 Nochmal mischen</button>
+          <button class="btn btn-success" id="goToS5Btn">Weiter zum Probe-Test →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================
+         STATION 5: PROBE-TEST & 3-TAGE-PLAN
+         ======================================= -->
+    <section class="station-panel" id="station-5">
+      <div class="station-header">
+        <span class="station-tag">Station 5 • Klassenarbeits-Simulation</span>
+        <h2 class="station-title">Probe-Test für die 1+</h2>
+        <p class="station-desc">Teste dich mit den 4 typischen Klassenarbeitsfragen. Danach siehst du genau, wie fit du bist!</p>
+      </div>
+
+      <div class="card">
+        <!-- Aufgabe 1 -->
+        <div class="test-section">
+          <h4>Aufgabe 1: Arm-Muskeln zuordnen</h4>
+          <p style="font-size:0.95rem; line-height:2.1;">
+            Vorne am Oberarm liegt der
+            <select class="inline-select" id="t1_a">
+              <option value="">– wählen –</option>
+              <option value="Bizeps">Bizeps</option>
+              <option value="Trizeps">Trizeps</option>
+            </select>,
+            er ist der
+            <select class="inline-select" id="t1_b">
+              <option value="">– wählen –</option>
+              <option value="Beuger">Beuger</option>
+              <option value="Strecker">Strecker</option>
+            </select>.<br>
+            Hinten am Oberarm liegt der
+            <select class="inline-select" id="t1_c">
+              <option value="">– wählen –</option>
+              <option value="Bizeps">Bizeps</option>
+              <option value="Trizeps">Trizeps</option>
+            </select>,
+            er ist der
+            <select class="inline-select" id="t1_d">
+              <option value="">– wählen –</option>
+              <option value="Beuger">Beuger</option>
+              <option value="Strecker">Strecker</option>
+            </select>.
+          </p>
+        </div>
+
+        <!-- Aufgabe 2 -->
+        <div class="test-section">
+          <h4>Aufgabe 2: Agonist & Antagonist (Arm & Bein)</h4>
+          <p style="font-size:0.95rem; line-height:2.1;">
+            Beim <strong>Strecken des Arms</strong> ist der Trizeps der
+            <select class="inline-select" id="t2_a">
+              <option value="">– wählen –</option>
+              <option value="Agonist">Agonist</option>
+              <option value="Antagonist">Antagonist</option>
+            </select>
+            und der Bizeps der
+            <select class="inline-select" id="t2_b">
+              <option value="">– wählen –</option>
+              <option value="Agonist">Agonist</option>
+              <option value="Antagonist">Antagonist</option>
+            </select>.<br>
+            Am <strong>Oberschenkel vorne</strong> sitzt der
+            <select class="inline-select" id="t2_c">
+              <option value="">– wählen –</option>
+              <option value="Strecker">Strecker</option>
+              <option value="Beuger">Beuger</option>
+            </select>,
+            hinten sitzt der
+            <select class="inline-select" id="t2_d">
+              <option value="">– wählen –</option>
+              <option value="Strecker">Strecker</option>
+              <option value="Beuger">Beuger</option>
+            </select>.
+          </p>
+        </div>
+
+        <!-- Aufgabe 3 -->
+        <div class="test-section">
+          <h4>Aufgabe 3: Was passiert im Muskel & an den Sehnen?</h4>
+          <p style="font-size:0.95rem; line-height:2.1;">
+            Wenn ein Muskel zieht, wird er
+            <select class="inline-select" id="t3_a">
+              <option value="">– wählen –</option>
+              <option value="kürzer und dicker">kürzer und dicker</option>
+              <option value="länger und dünner">länger und dünner</option>
+            </select>.
+            Lässt er locker, wird er wieder
+            <select class="inline-select" id="t3_b">
+              <option value="">– wählen –</option>
+              <option value="kürzer und dicker">kürzer und dicker</option>
+              <option value="länger und dünner">länger und dünner</option>
+            </select>.<br>
+            Verbunden ist der Muskel mit dem Knochen über feste
+            <select class="inline-select" id="t3_c">
+              <option value="">– wählen –</option>
+              <option value="Sehnen">Sehnen</option>
+              <option value="Gelenke">Gelenke</option>
+              <option value="Nerven">Nerven</option>
+            </select>.
+          </p>
+        </div>
+
+        <!-- Aufgabe 4 -->
+        <div class="test-section">
+          <h4>Aufgabe 4: Erkläre in eigenen Worten, warum man 2 Muskeln braucht</h4>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:8px;">Schreibe 2–3 Sätze (oder sage sie laut auf) und vergleiche dann mit der Musterlösung:</p>
+          <textarea class="test-textarea" id="t4_text" placeholder="Schreibe hier deine Erklärung..."></textarea>
+          <button class="btn btn-outline" id="showModelAnswerBtn">🔍 Musterlösung & Checkliste vergleichen</button>
+
+          <div id="modelAnswerBox" style="display:none; margin-top:14px;">
+            <div style="background:#EFF6FF; border:1px solid var(--antagonist-border); border-radius:12px; padding:14px; margin-bottom:12px; font-size:0.92rem;">
+              <strong>Musterlösung (1+):</strong><br>
+              „Muskeln können sich nur zusammenziehen und ziehen, aber nicht drücken. Deshalb braucht jeder Muskel einen Gegenspieler für die Rückbewegung. Zum Beispiel beugt der Bizeps den Arm, und der Trizeps streckt ihn wieder.“
+            </div>
+            <p style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">Hake ehrlich ab, was du genannt hast:</p>
+            <label class="checklist-item">
+              <input type="checkbox" class="t4-check">
+              <span>Muskeln können nur <strong>ziehen</strong>, nicht drücken.</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" class="t4-check">
+              <span>Man braucht einen <strong>Gegenspieler</strong> für die Rückbewegung.</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" class="t4-check">
+              <span>Ein <strong>Beispiel</strong> genannt (z. B. Bizeps beugt, Trizeps streckt).</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="evaluateTestBtn" style="margin-top:10px;">
+          🎯 Probe-Test auswerten
+        </button>
+
+        <div id="testResultBox" style="display:none; margin-top:16px; padding:18px; border-radius:14px; border:2px solid var(--success); background:var(--success-bg);"></div>
+      </div>
+
+      <!-- 3-TAGE-WIEDERHOLUNGSPLAN -->
+      <div class="card">
+        <h3 style="margin-bottom:6px;">📅 Dein 3-Tage-Wiederholungsplan (Spacing)</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:10px;">Kurz an 3 Tagen üben bringt viel mehr als 1 Stunde Pauken am Stück! Hake ab, was du geschafft hast:</p>
+        <div class="plan-grid">
+          <label class="plan-card" id="planCard1">
+            <input type="checkbox" id="planDay1" style="width:22px; height:22px; accent-color:var(--success);">
+            <div>
+              <strong>Tag 1 (Heute)</strong>
+              <div style="font-size:0.84rem; color:var(--text-muted);">Alle 5 Stationen einmal durchgehen</div>
+            </div>
+          </label>
+          <label class="plan-card" id="planCard2">
+            <input type="checkbox" id="planDay2" style="width:22px; height:22px; accent-color:var(--success);">
+            <div>
+              <strong>Tag 2 (Morgen)</strong>
+              <div style="font-size:0.84rem; color:var(--text-muted);">5 Min. Mix-Trainer (Station 4)</div>
+            </div>
+          </label>
+          <label class="plan-card" id="planCard3">
+            <input type="checkbox" id="planDay3" style="width:22px; height:22px; accent-color:var(--success);">
+            <div>
+              <strong>Tag 3 (Vor dem Test)</strong>
+              <div style="font-size:0.84rem; color:var(--text-muted);">1× Probe-Test (Station 5)</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================
+       MODAL: LERN-WISSENSCHAFT & RESET
+       ========================================= -->
+  <div class="modal-backdrop" id="scienceModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="margin:0;">🧠 Warum diese App so gut funktioniert</h3>
+        <button class="close-btn" id="closeScienceBtn" aria-label="Schließen">✕</button>
+      </div>
+      <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:12px;">
+        In dieser Lern-App stecken die 5 wirksamsten Lernmethoden aus der Lernforschung:
+      </p>
+      <ul class="science-list">
+        <li><strong>1. Dual Coding (Station 1):</strong> Bild, Bewegung und kurzer Text zusammen verankern Wissen doppelt im Gehirn.</li>
+        <li><strong>2. Aktives Abrufen / Retrieval Practice (Station 2 & 5):</strong> Selbst beschriften und antworten stärkt Erinnerungen viel mehr als bloßes Lesen.</li>
+        <li><strong>3. Warum-Fragen & Fehlersuche (Station 3):</strong> Zu erklären, <em>warum</em> etwas stimmt oder falsch ist, sorgt für echtes Verständnis.</li>
+        <li><strong>4. Vermischtes Üben & Leitner-Prinzip (Station 4):</strong> Aufgaben bunt mischen und schwierige Karten automatisch wiederholen.</li>
+        <li><strong>5. Verteiltes Lernen / Spacing (Station 5):</strong> Der 3-Tage-Plan sorgt dafür, dass das Wissen bis zur Klassenarbeit sitzen bleibt.</li>
+      </ul>
+
+      <div style="border-top:1px solid var(--border); padding-top:14px;">
+        <div id="resetConfirmArea" style="display:none; background:#FEF2F2; padding:12px; border-radius:10px; margin-bottom:10px;">
+          <p style="margin:0 0 10px 0; font-size:0.9rem; font-weight:700; color:#991B1B;">Wirklich alle Sterne und Häkchen löschen?</p>
+          <div class="btn-row">
+            <button class="btn btn-outline" style="flex:1; min-height:42px;" id="cancelResetBtn">Abbrechen</button>
+            <button class="btn" style="flex:1; min-height:42px; background:var(--error); color:white;" id="confirmResetBtn">Ja, zurücksetzen</button>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-full" id="askResetBtn" style="color:var(--error); border-color:#FECACA;">
+          🗑️ Fortschritt zurücksetzen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       JAVASCRIPT LOGIK
+       ========================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================
+         1. ZUSTAND & LOCALSTORAGE
+         ======================================= */
+      const STORAGE_KEY = 'muskel_labor_k6_v1';
+
+      const defaultState = {
+        currentStation: 1,
+        stars: 0,
+        completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
+        plan: { 1: false, 2: false, 3: false }
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            currentStation: parsed.currentStation || 1,
+            stars: Number(parsed.stars) || 0,
+            completed: Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false }, parsed.completed),
+            plan: Object.assign({ 1: false, 2: false, 3: false }, parsed.plan)
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignorieren, falls Private Mode Speicher blockiert
+        }
+        updateHeaderUI();
+      }
+
+      function addStars(amount) {
+        state.stars += amount;
+        saveState();
+      }
+
+      function markStationComplete(num) {
+        if (!state.completed[num]) {
+          state.completed[num] = true;
+          state.stars += 5;
+          saveState();
+        }
+      }
+
+      function updateHeaderUI() {
+        document.getElementById('starCount').textContent = state.stars;
+        let doneCount = 0;
+        for (let i = 1; i <= 5; i++) {
+          const tab = document.querySelector(`.nav-tab[data-station="${i}"]`);
+          const numEl = document.getElementById(`tabNum${i}`);
+          if (state.completed[i]) {
+            doneCount++;
+            tab.classList.add('done');
+            numEl.textContent = '✓';
+          } else {
+            tab.classList.remove('done');
+            numEl.textContent = String(i);
+          }
+        }
+        const pct = Math.round((doneCount / 5) * 100);
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressText').textContent = pct + '%';
+      }
+
+      /* =======================================
+         2. NAVIGATION
+         ======================================= */
+      function switchStation(num) {
+        state.currentStation = num;
+        saveState();
+        document.querySelectorAll('.station-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`station-${num}`).classList.add('active');
+        document.querySelectorAll('.nav-tab').forEach(t => {
+          t.classList.toggle('active', Number(t.dataset.station) === num);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchStation(Number(btn.dataset.station)));
+      });
+
+      /* =======================================
+         3. STATION 1: INTERAKTIVES MUSKEL-LABOR
+         ======================================= */
+      let labMode = 'arm'; // 'arm' | 'leg'
+      const slider = document.getElementById('muscleSlider');
+
+      function updateLab() {
+        const val = Number(slider.value); // 0 = Strecken, 100 = Beugen
+        const isFlexing = val >= 50;
+
+        document.getElementById('sliderStatus').textContent =
+          val > 65 ? 'Stark gebeugt' : val < 35 ? 'Gestreckt' : 'Mittelstellung';
+
+        if (labMode === 'arm') {
+          // Arm-Geometrie: Ellenbogen bei (125, 165), Länge 98
+          const deg = 12 + (val / 100) * 110; // 12° (gestreckt) bis 122° (gebeugt)
+          const rad = (deg * Math.PI) / 180;
+          const fx = 125 + Math.sin(rad) * 98;
+          const fy = 165 + Math.cos(rad) * 98;
+
+          document.getElementById('armForearmBone').setAttribute('x2', fx);
+          document.getElementById('armForearmBone').setAttribute('y2', fy);
+          document.getElementById('armForearmBoneInner').setAttribute('x2', fx);
+          document.getElementById('armForearmBoneInner').setAttribute('y2', fy);
+          document.getElementById('armHand').setAttribute('cx', fx);
+          document.getElementById('armHand').setAttribute('cy', fy);
+
+          // Bizeps-Ansatz am Unterarm
+          const biAttachX = 125 + Math.sin(rad) * 28;
+          const biAttachY = 165 + Math.cos(rad) * 28;
+          const biBulge = 14 + (val / 100) * 18; // dicker beim Beugen
+          const biLenBot = 146 - (val / 100) * 18; // kürzer beim Beugen
+
+          document.getElementById('biTendonBot').setAttribute('x1', 142);
+          document.getElementById('biTendonBot').setAttribute('y1', biLenBot);
+          document.getElementById('biTendonBot').setAttribute('x2', biAttachX);
+          document.getElementById('biTendonBot').setAttribute('y2', biAttachY);
+
+          const biPath = `M 142 74 Q ${142 + biBulge} ${(74 + biLenBot) / 2} 142 ${biLenBot} Q ${142 - biBulge * 0.55} ${(74 + biLenBot) / 2} 142 74 Z`;
+          const bicepsEl = document.getElementById('bicepsPath');
+          bicepsEl.setAttribute('d', biPath);
+          bicepsEl.setAttribute('fill', isFlexing ? '#F97316' : '#2563EB');
+          document.getElementById('biArrows').setAttribute('opacity', isFlexing ? '1' : '0');
+
+          // Trizeps (hinten)
+          const triBulge = 14 + ((100 - val) / 100) * 18; // dicker beim Strecken
+          const triLenBot = 146 - ((100 - val) / 100) * 18;
+          document.getElementById('triTendonBot').setAttribute('y1', triLenBot);
+
+          const triPath = `M 108 74 Q ${108 - triBulge} ${(74 + triLenBot) / 2} 108 ${triLenBot} Q ${108 + triBulge * 0.55} ${(74 + triLenBot) / 2} 108 74 Z`;
+          const tricepsEl = document.getElementById('tricepsPath');
+          tricepsEl.setAttribute('d', triPath);
+          tricepsEl.setAttribute('fill', !isFlexing ? '#F97316' : '#2563EB');
+          document.getElementById('triArrows').setAttribute('opacity', !isFlexing ? '1' : '0');
+
+          // Info-Karten Arm
+          setLiveCards(
+            isFlexing,
+            'Bizeps (vorne • Beuger)',
+            'Trizeps (hinten • Strecker)'
+          );
+        } else {
+          // Bein-Geometrie: Knie bei (165, 160), beugt nach LINKS (hinten)
+          const deg = (val / 100) * 105; // 0° (gestreckt) bis 105° nach hinten
+          const rad = (deg * Math.PI) / 180;
+          const fx = 165 - Math.sin(rad) * 95;
+          const fy = 160 + Math.cos(rad) * 95;
+
+          document.getElementById('legShinBone').setAttribute('x2', fx);
+          document.getElementById('legShinBone').setAttribute('y2', fy);
+          document.getElementById('legShinBoneInner').setAttribute('x2', fx);
+          document.getElementById('legShinBoneInner').setAttribute('y2', fy);
+          document.getElementById('legFoot').setAttribute('cx', fx);
+          document.getElementById('legFoot').setAttribute('cy', fy);
+
+          // Beuger (Hinten/Links) -> aktiv beim Beugen (val hoch)
+          const hamAttachX = 165 - Math.sin(rad) * 28;
+          const hamAttachY = 160 + Math.cos(rad) * 28;
+          const hamBulge = 14 + (val / 100) * 18;
+          const hamLenBot = 144 - (val / 100) * 18;
+          document.getElementById('hamTendonBot').setAttribute('y1', hamLenBot);
+          document.getElementById('hamTendonBot').setAttribute('x2', hamAttachX);
+          document.getElementById('hamTendonBot').setAttribute('y2', hamAttachY);
+
+          const hamPath = `M 146 74 Q ${146 - hamBulge} ${(74 + hamLenBot) / 2} 146 ${hamLenBot} Q ${146 + hamBulge * 0.55} ${(74 + hamLenBot) / 2} 146 74 Z`;
+          const hamEl = document.getElementById('hamPath');
+          hamEl.setAttribute('d', hamPath);
+          hamEl.setAttribute('fill', isFlexing ? '#F97316' : '#2563EB');
+
+          // Strecker (Vorne/Rechts) -> aktiv beim Strecken (val niedrig)
+          const quadBulge = 14 + ((100 - val) / 100) * 18;
+          const quadLenBot = 144 - ((100 - val) / 100) * 18;
+          document.getElementById('quadTendonBot').setAttribute('y1', quadLenBot);
+
+          const quadPath = `M 184 74 Q ${184 + quadBulge} ${(74 + quadLenBot) / 2} 184 ${quadLenBot} Q ${184 - quadBulge * 0.55} ${(74 + quadLenBot) / 2} 184 74 Z`;
+          const quadEl = document.getElementById('quadPath');
+          quadEl.setAttribute('d', quadPath);
+          quadEl.setAttribute('fill', !isFlexing ? '#F97316' : '#2563EB');
+
+          // Info-Karten Bein
+          setLiveCards(
+            isFlexing,
+            'Oberschenkel-Beuger (hinten)',
+            'Oberschenkel-Strecker (vorne)'
+          );
+        }
+      }
+
+      function setLiveCards(firstIsAgonist, nameA, nameB) {
+        const cardA = document.getElementById('cardMuscleA');
+        const cardB = document.getElementById('cardMuscleB');
+
+        document.getElementById('titleA').textContent = nameA;
+        document.getElementById('titleB').textContent = nameB;
+
+        if (firstIsAgonist) {
+          cardA.className = 'muscle-info-card is-agonist';
+          document.getElementById('roleA').textContent = 'Agonist (zieht)';
+          document.getElementById('descA').innerHTML = 'Zieht sich zusammen → wird <strong>kürzer und dicker</strong>.';
+
+          cardB.className = 'muscle-info-card is-antagonist';
+          document.getElementById('roleB').textContent = 'Antagonist (locker)';
+          document.getElementById('descB').innerHTML = 'Lässt locker & wird gedehnt → wird <strong>länger und dünner</strong>.';
+        } else {
+          cardA.className = 'muscle-info-card is-antagonist';
+          document.getElementById('roleA').textContent = 'Antagonist (locker)';
+          document.getElementById('descA').innerHTML = 'Lässt locker & wird gedehnt → wird <strong>länger und dünner</strong>.';
+
+          cardB.className = 'muscle-info-card is-agonist';
+          document.getElementById('roleB').textContent = 'Agonist (zieht)';
+          document.getElementById('descB').innerHTML = 'Zieht sich zusammen → wird <strong>kürzer und dicker</strong>.';
+        }
+      }
+
+      document.getElementById('modeArmBtn').addEventListener('click', () => {
+        labMode = 'arm';
+        document.getElementById('modeArmBtn').classList.add('active');
+        document.getElementById('modeLegBtn').classList.remove('active');
+        document.getElementById('armSvg').style.display = 'block';
+        document.getElementById('legSvg').style.display = 'none';
+        document.getElementById('legHintBox').style.display = 'none';
+        updateLab();
+      });
+
+      document.getElementById('modeLegBtn').addEventListener('click', () => {
+        labMode = 'leg';
+        document.getElementById('modeLegBtn').classList.add('active');
+        document.getElementById('modeArmBtn').classList.remove('active');
+        document.getElementById('armSvg').style.display = 'none';
+        document.getElementById('legSvg').style.display = 'block';
+        document.getElementById('legHintBox').style.display = 'block';
+        updateLab();
+      });
+
+      slider.addEventListener('input', updateLab);
+      document.getElementById('quickExtendBtn').addEventListener('click', () => { slider.value = 5; updateLab(); });
+      document.getElementById('quickFlexBtn').addEventListener('click', () => { slider.value = 95; updateLab(); });
+
+      // 3-Schritt-Kette
+      let chainStep = 0;
+      document.querySelectorAll('.chain-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const step = Number(btn.dataset.step);
+          if (step === chainStep + 1) {
+            chainStep = step;
+            btn.classList.add('active-step');
+            const nextBtn = document.getElementById(`chainBtn${step + 1}`);
+            if (nextBtn) nextBtn.classList.add('unlocked');
+            if (chainStep === 3) {
+              document.getElementById('chainFeedback').classList.add('show');
+              addStars(2);
+            }
+          }
+        });
+      });
+
+      document.getElementById('completeS1Btn').addEventListener('click', () => {
+        markStationComplete(1);
+        switchStation(2);
+      });
+
+      /* =======================================
+         4. STATION 2: BILDBESCHRIFTUNG
+         ======================================= */
+      const s2Rounds = {
+        1: {
+          title: 'Runde 1: Der Arm wird gebeugt – beschrifte alle 4 Stellen!',
+          svg: `
+            <svg viewBox="0 0 320 230" aria-label="Arm beim Beugen">
+              <line x1="125" y1="35" x2="125" y2="145" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+              <line x1="125" y1="145" x2="215" y2="115" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round"/>
+              <circle cx="125" cy="145" r="10" fill="#94A3B8"/>
+              <!-- Trizeps (gedehnt, blau) -->
+              <path d="M 108 55 Q 92 95 108 135 Q 116 95 108 55 Z" fill="#2563EB"/>
+              <!-- Bizeps (dick, orange) -->
+              <path d="M 142 58 Q 174 92 142 126 Q 126 92 142 58 Z" fill="#F97316"/>
+              <!-- Sehne -->
+              <line x1="142" y1="126" x2="155" y2="136" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+              <!-- Nummern -->
+              <circle cx="195" cy="66" r="14" fill="#1E293B"/><text x="195" y="71" text-anchor="middle" fill="#FFF" font-weight="800" font-size="13">1</text>
+              <line x1="181" y1="70" x2="160" y2="82" stroke="#1E293B" stroke-width="2"/>
+
+              <circle cx="55" cy="95" r="14" fill="#1E293B"/><text x="55" y="100" text-anchor="middle" fill="#FFF" font-weight="800" font-size="13">2</text>
+              <line x1="69" y1="95" x2="96" y2="95" stroke="#1E293B" stroke-width="2"/>
+
+              <circle cx="220" cy="165" r="14" fill="#1E293B"/><text x="220" y="170" text-anchor="middle" fill="#FFF" font-weight="800" font-size="13">3</text>
+              <line x1="206" y1="160" x2="153" y2="134" stroke="#1E293B" stroke-width="2"/>
+
+              <circle cx="265" cy="100" r="14" fill="#F97316"/><text x="265" y="105" text-anchor="middle" fill="#FFF" font-weight="800" font-size="13">4</text>
+              <text x="265" y="128" text-anchor="middle" fill="#EA580C" font-weight="700" font-size="11">Rolle Bizeps</text>
+            </svg>`,
+          targets: [
+            { id: '1', label: 'Nr. 1 (vorne, dick)', answer: 'Bizeps (Beuger)' },
+            { id: '2', label: 'Nr. 2 (hinten, gedehnt)', answer: 'Trizeps (Strecker)' },
+            { id: '3', label: 'Nr. 3 (weißes Band)', answer: 'Sehne' },
+            { id: '4', label: 'Nr. 4 (zieht gerade)', answer: 'Agonist' }
+          ],
+          chips: ['Bizeps (Beuger)', 'Trizeps (Strecker)', 'Sehne', 'Agonist', 'Antagonist']
+        },
+        2: {
+          title: 'Runde 2: Arm beim Strecken & Oberschenkel (Bein)',
+          svg: `
+            <svg viewBox="0 0 320 210" aria-label="Arm Strecken und Bein">
+              <!-- Links: Arm gestreckt -->
+              <text x="75" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">ARM STRECKEN</text>
+              <line x1="75" y1="35" x2="75" y2="180" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round"/>
+              <path d="M 60 50 Q 34 85 60 118 Q 70 85 60 50 Z" fill="#F97316"/>
+              <path d="M 90 50 Q 104 85 90 122 Q 82 85 90 50 Z" fill="#2563EB"/>
+              <circle cx="24" cy="84" r="13" fill="#1E293B"/><text x="24" y="89" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12">1</text>
+              <circle cx="122" cy="84" r="13" fill="#1E293B"/><text x="122" y="89" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12">2</text>
+
+              <!-- Trennlinie -->
+              <line x1="160" y1="20" x2="160" y2="195" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="4"/>
+
+              <!-- Rechts: Oberschenkel -->
+              <text x="242" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">OBERSCHENKEL</text>
+              <line x1="242" y1="38" x2="242" y2="175" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+              <path d="M 225 50 Q 204 90 225 130 Q 234 90 225 50 Z" fill="#2563EB"/>
+              <path d="M 259 50 Q 282 90 259 130 Q 250 90 259 50 Z" fill="#F97316"/>
+              <text x="195" y="165" font-size="10" font-weight="700" fill="#64748B">HINTEN</text>
+              <text x="262" y="165" font-size="10" font-weight="700" fill="#64748B">VORNE</text>
+              <circle cx="192" cy="90" r="13" fill="#1E293B"/><text x="192" y="95" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12">3</text>
+              <circle cx="294" cy="90" r="13" fill="#1E293B"/><text x="294" y="95" text-anchor="middle" fill="#FFF" font-weight="800" font-size="12">4</text>
+            </svg>`,
+          targets: [
+            { id: '1', label: 'Nr. 1 (Trizeps zieht)', answer: 'Agonist' },
+            { id: '2', label: 'Nr. 2 (Bizeps locker)', answer: 'Antagonist' },
+            { id: '3', label: 'Nr. 3 (Bein hinten)', answer: 'Beuger' },
+            { id: '4', label: 'Nr. 4 (Bein vorne)', answer: 'Strecker' }
+          ],
+          chips: ['Agonist', 'Antagonist', 'Strecker', 'Beuger']
+        }
+      };
+
+      let s2CurrentRound = 1;
+      let s2RoundDone = { 1: false, 2: false };
+      let s2Placed = {};
+      let s2SelectedChip = null;
+      let s2SelectedSlot = null;
+
+      function renderS2Round(roundNum) {
+        s2CurrentRound = roundNum;
+        s2Placed = {};
+        s2SelectedChip = null;
+        s2SelectedSlot = null;
+
+        const r = s2Rounds[roundNum];
+        document.getElementById('s2RoundTitle').textContent = r.title;
+        document.getElementById('s2SvgContainer').innerHTML = r.svg;
+        document.getElementById('s2SolveBtn').style.display = 'none';
+        const fb = document.getElementById('s2Feedback');
+        fb.className = 'feedback-box';
+        fb.textContent = '';
+
+        document.getElementById('s2Round1Btn').classList.toggle('active', roundNum === 1);
+        document.getElementById('s2Round2Btn').classList.toggle('active', roundNum === 2);
+
+        renderS2SlotsAndChips();
+      }
+
+      function renderS2SlotsAndChips() {
+        const r = s2Rounds[s2CurrentRound];
+        const targetsEl = document.getElementById('s2Targets');
+        targetsEl.innerHTML = '';
+
+        r.targets.forEach(t => {
+          const btn = document.createElement('button');
+          btn.className = 'target-slot';
+          if (s2Placed[t.id]) btn.classList.add('filled');
+          if (s2SelectedSlot === t.id) btn.classList.add('selected-slot');
+          btn.dataset.slotId = t.id;
+          btn.innerHTML = `
+            <span class="slot-badge">${t.id}</span>
+            <div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${t.label}</div>
+              <div class="${s2Placed[t.id] ? 'slot-text' : 'slot-placeholder'}">
+                ${s2Placed[t.id] || 'Hier tippen zum Einsetzen'}
+              </div>
+            </div>
+          `;
+          btn.addEventListener('click', () => handleSlotTap(t.id));
+          targetsEl.appendChild(btn);
+        });
+
+        const chipsEl = document.getElementById('s2Chips');
+        chipsEl.innerHTML = '';
+        const usedValues = Object.values(s2Placed);
+
+        r.chips.forEach(chip => {
+          const btn = document.createElement('button');
+          btn.className = 'word-chip';
+          if (usedValues.includes(chip)) btn.classList.add('used');
+          if (s2SelectedChip === chip) btn.classList.add('selected');
+          btn.textContent = chip;
+          btn.addEventListener('click', () => handleChipTap(chip));
+          chipsEl.appendChild(btn);
+        });
+      }
+
+      function handleChipTap(chip) {
+        if (s2SelectedSlot) {
+          s2Placed[s2SelectedSlot] = chip;
+          s2SelectedSlot = null;
+          s2SelectedChip = null;
+        } else {
+          s2SelectedChip = (s2SelectedChip === chip) ? null : chip;
+        }
+        renderS2SlotsAndChips();
+      }
+
+      function handleSlotTap(slotId) {
+        if (s2SelectedChip) {
+          s2Placed[slotId] = s2SelectedChip;
+          s2SelectedChip = null;
+          s2SelectedSlot = null;
+        } else if (s2Placed[slotId]) {
+          // Entfernen
+          delete s2Placed[slotId];
+        } else {
+          s2SelectedSlot = (s2SelectedSlot === slotId) ? null : slotId;
+        }
+        renderS2SlotsAndChips();
+      }
+
+      document.getElementById('s2CheckBtn').addEventListener('click', () => {
+        const r = s2Rounds[s2CurrentRound];
+        let allCorrect = true;
+        r.targets.forEach(t => {
+          const slotEl = document.querySelector(`.target-slot[data-slot-id="${t.id}"]`);
+          slotEl.classList.remove('correct', 'wrong');
+          if (s2Placed[t.id] === t.answer) {
+            slotEl.classList.add('correct');
+          } else {
+            slotEl.classList.add('wrong');
+            allCorrect = false;
+          }
+        });
+
+        const fb = document.getElementById('s2Feedback');
+        if (allCorrect) {
+          fb.className = 'feedback-box ok show';
+          fb.innerHTML = '🎉 <strong>Klasse! Alles richtig beschriftet!</strong>';
+          if (!s2RoundDone[s2CurrentRound]) {
+            s2RoundDone[s2CurrentRound] = true;
+            addStars(3);
+            document.getElementById(`s2Round${s2CurrentRound}Btn`).classList.add('completed');
+          }
+          if (s2RoundDone[1] && s2RoundDone[2]) {
+            document.getElementById('completeS2Btn').style.display = 'flex';
+          }
+        } else {
+          fb.className = 'feedback-box bad show';
+          fb.innerHTML = 'Fast! Schau dir die rot markierten Felder nochmal an. Tippe ein Feld an, um den Begriff zu lösen.';
+          document.getElementById('s2SolveBtn').style.display = 'inline-flex';
+        }
+      });
+
+      document.getElementById('s2SolveBtn').addEventListener('click', () => {
+        const r = s2Rounds[s2CurrentRound];
+        r.targets.forEach(t => { s2Placed[t.id] = t.answer; });
+        renderS2SlotsAndChips();
+        r.targets.forEach(t => {
+          document.querySelector(`.target-slot[data-slot-id="${t.id}"]`).classList.add('correct');
+        });
+        const fb = document.getElementById('s2Feedback');
+        fb.className = 'feedback-box ok show';
+        fb.innerHTML = '💡 Hier ist die Lösung. Schau sie dir kurz in Ruhe an!';
+        s2RoundDone[s2CurrentRound] = true;
+        if (s2RoundDone[1] && s2RoundDone[2]) {
+          document.getElementById('completeS2Btn').style.display = 'flex';
+        }
+      });
+
+      document.getElementById('s2Round1Btn').addEventListener('click', () => renderS2Round(1));
+      document.getElementById('s2Round2Btn').addEventListener('click', () => renderS2Round(2));
+      document.getElementById('completeS2Btn').addEventListener('click', () => {
+        markStationComplete(2);
+        switchStation(3);
+      });
+
+      /* =======================================
+         5. STATION 3: WARUM-WERKSTATT
+         ======================================= */
+      // Teil A: Wirkungskette
+      const orderItemsData = [
+        { id: 2, text: 'Die Sehne zieht am Knochen.' },
+        { id: 3, text: 'Der Knochen bewegt sich.' },
+        { id: 1, text: 'Der Muskel zieht an der Sehne.' }
+      ];
+      let pickedOrder = [];
+
+      function renderS3Order() {
+        const list = document.getElementById('s3OrderList');
+        list.innerHTML = '';
+        orderItemsData.forEach(item => {
+          const idx = pickedOrder.indexOf(item.id);
+          const btn = document.createElement('button');
+          btn.className = 'order-item' + (idx !== -1 ? ' picked' : '');
+          btn.innerHTML = `<span class="order-num">${idx !== -1 ? idx + 1 : '?'}</span><span>${item.text}</span>`;
+          btn.addEventListener('click', () => {
+            if (pickedOrder.includes(item.id)) return;
+            pickedOrder.push(item.id);
+            renderS3Order();
+            if (pickedOrder.length === 3) {
+              const fb = document.getElementById('s3OrderFeedback');
+              if (pickedOrder[0] === 1 && pickedOrder[1] === 2 && pickedOrder[2] === 3) {
+                fb.className = 'feedback-box ok show';
+                fb.innerHTML = '✅ <strong>Goldrichtig!</strong> Muskel → Sehne → Knochen.';
+                addStars(2);
+              } else {
+                fb.className = 'feedback-box bad show';
+                fb.innerHTML = 'Noch nicht ganz die richtige Reihenfolge. Tippe auf „Neu ordnen“ und starte beim Muskel!';
+              }
+            }
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      document.getElementById('s3OrderResetBtn').addEventListener('click', () => {
+        pickedOrder = [];
+        document.getElementById('s3OrderFeedback').className = 'feedback-box';
+        renderS3Order();
+      });
+
+      // Teil B: Max' Fehler
+      const maxErrors = [
+        {
+          quote: 'Max behauptet: „Beim Strecken drückt der Bizeps den Arm wieder gerade.“',
+          options: [
+            { text: 'Falsch! Muskeln können nur ziehen, nicht drücken. Beim Strecken zieht der Trizeps hinten.', correct: true },
+            { text: 'Falsch! Der Bizeps drückt nur, wenn man sehr schwer hebt.', correct: false },
+            { text: 'Falsch! Beim Strecken drückt der Knochen den Bizeps weg.', correct: false }
+          ],
+          explain: 'Genau! Ein Muskel kann niemals drücken – er kann sich immer nur zusammenziehen und ziehen.'
+        },
+        {
+          quote: 'Max behauptet: „Beim Beugen wird der Bizeps länger und dünner.“',
+          options: [
+            { text: 'Falsch! Wenn ein Muskel zieht, wird er kürzer und dicker.', correct: true },
+            { text: 'Falsch! Der Bizeps verändert seine Form überhaupt nicht.', correct: false },
+            { text: 'Falsch! Beim Beugen wird der Bizeps länger und dicker.', correct: false }
+          ],
+          explain: 'Richtig! Beim Ziehen wird der Muskel kürzer und dicker (wie ein „Muskelberg“). Länger und dünner wird er beim Loslassen.'
+        },
+        {
+          quote: 'Max behauptet: „Vorne am Oberschenkel sitzt der Beuger, genau wie am Arm.“',
+          options: [
+            { text: 'Falsch! Am Bein ist es genau umgekehrt: Vorne sitzt der Strecker, hinten der Beuger.', correct: true },
+            { text: 'Falsch! Am Bein gibt es gar keinen Beuger.', correct: false },
+            { text: 'Falsch! Am Arm sitzt der Beuger hinten.', correct: false }
+          ],
+          explain: 'Super aufgepasst! Das ist eine beliebte Test-Falle: Am Oberschenkel sitzt der Strecker vorne und der Beuger hinten.'
+        },
+        {
+          quote: 'Max behauptet: „Der Muskel ist direkt ohne Zwischenstück an den Knochen geklebt.“',
+          options: [
+            { text: 'Falsch! Muskeln sind über feste Sehnen mit den Knochen verbunden.', correct: true },
+            { text: 'Falsch! Muskeln schwimmen frei im Arm.', correct: false },
+            { text: 'Falsch! Sie sind mit Gelenken aneinander geklebt.', correct: false }
+          ],
+          explain: 'Richtig! Feste, weiße Sehnen übertragen die Zugkraft vom Muskel auf den Knochen.'
+        }
+      ];
+
+      let currentErrorIdx = 0;
+
+      function renderMaxError() {
+        const err = maxErrors[currentErrorIdx];
+        document.getElementById('s3ErrorCounter').textContent = `${currentErrorIdx + 1} / ${maxErrors.length}`;
+        document.getElementById('s3ErrorQuote').innerHTML = `<strong>Fehler ${currentErrorIdx + 1}:</strong> ${err.quote}`;
+        const choicesEl = document.getElementById('s3ErrorChoices');
+        choicesEl.innerHTML = '';
+        document.getElementById('s3ErrorFeedback').className = 'feedback-box';
+        document.getElementById('s3NextErrorBtn').style.display = 'none';
+
+        err.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = opt.text;
+          btn.addEventListener('click', () => {
+            choicesEl.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+            const fb = document.getElementById('s3ErrorFeedback');
+            if (opt.correct) {
+              btn.classList.add('correct');
+              fb.className = 'feedback-box ok show';
+              fb.innerHTML = '✅ ' + err.explain;
+              addStars(2);
+            } else {
+              btn.classList.add('wrong');
+              fb.className = 'feedback-box bad show';
+              fb.innerHTML = 'Nicht ganz. ' + err.explain;
+            }
+            if (currentErrorIdx < maxErrors.length - 1) {
+              document.getElementById('s3NextErrorBtn').style.display = 'flex';
+            }
+          });
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      document.getElementById('s3NextErrorBtn').addEventListener('click', () => {
+        currentErrorIdx++;
+        renderMaxError();
+      });
+
+      // Teil C: Warum 2 Muskeln
+      const whyOptions = [
+        { text: 'Weil Muskeln nur ziehen können, niemals drücken.', correct: true },
+        { text: 'Weil für die Rückbewegung ein zweiter Muskel (Gegenspieler) in die Gegenrichtung ziehen muss.', correct: true },
+        { text: 'Weil ein Muskel alleine zu schnell müde wird und schläft.', correct: false }
+      ];
+      let whyPicked = new Set();
+
+      function renderS3Why() {
+        const container = document.getElementById('s3WhyChoices');
+        container.innerHTML = '';
+        whyOptions.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = opt.text;
+          btn.addEventListener('click', () => {
+            if (opt.correct) {
+              btn.classList.add('correct');
+              whyPicked.add(idx);
+              if (whyPicked.size === 2) {
+                const fb = document.getElementById('s3WhyFeedback');
+                fb.className = 'feedback-box ok show';
+                fb.innerHTML = '⭐ <strong>Perfekt erklärt!</strong> Genau diese beiden Punkte bringen dir im Test volle Punktzahl.';
+                addStars(2);
+              }
+            } else {
+              btn.classList.add('wrong');
+              const fb = document.getElementById('s3WhyFeedback');
+              fb.className = 'feedback-box bad show';
+              fb.innerHTML = 'Das stimmt nicht – es geht darum, dass ein Muskel nur in eine Richtung <strong>ziehen</strong> kann.';
+            }
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      document.getElementById('completeS3Btn').addEventListener('click', () => {
+        markStationComplete(3);
+        switchStation(4);
+      });
+
+      /* =======================================
+         6. STATION 4: MIX-TRAINER (INTERLEAVING + LEITNER)
+         ======================================= */
+      const mixDeckTemplate = [
+        {
+          type: 'mc',
+          tag: 'Verständnis • Prinzip',
+          q: 'Was kann ein Muskel tun – und was nicht?',
+          options: ['Er kann nur ziehen, nicht drücken.', 'Er kann nur drücken, nicht ziehen.', 'Er kann ziehen und drücken.'],
+          answer: 0,
+          explain: 'Muskeln können sich nur zusammenziehen und damit ziehen.'
+        },
+        {
+          type: 'tf',
+          tag: 'Blitzfrage • Richtig oder Falsch?',
+          q: 'Beim Beugen des Arms ist der Trizeps der Agonist.',
+          answer: false,
+          explain: 'Falsch! Beim Beugen zieht der Bizeps (Agonist), der Trizeps lässt locker (Antagonist).'
+        },
+        {
+          type: 'card',
+          tag: 'Aktive Merk-Karte • Fachbegriff',
+          q: 'Was bedeutet der Fachbegriff „Agonist“?',
+          a: 'Der Muskel, der gerade aktiv zieht (arbeitet).'
+        },
+        {
+          type: 'mc',
+          tag: 'Verständnis • Bein',
+          q: 'Wo sitzt der Strecker am Oberschenkel?',
+          options: ['Vorne am Oberschenkel', 'Hinten am Oberschenkel', 'Seitlich am Knie'],
+          answer: 0,
+          explain: 'Richtig! Am Bein sitzt der Strecker vorne und der Beuger hinten.'
+        },
+        {
+          type: 'mc',
+          tag: 'Verständnis • Muskelform',
+          q: 'Wie verändert sich ein Muskel, wenn er sich zusammenzieht?',
+          options: ['Er wird kürzer und dicker.', 'Er wird länger und dünner.', 'Er wird länger und dicker.'],
+          answer: 0,
+          explain: 'Genau! Beim Ziehen wird er kürzer und dicker.'
+        },
+        {
+          type: 'card',
+          tag: 'Aktive Merk-Karte • Fachbegriff',
+          q: 'Was bedeutet der Fachbegriff „Antagonist“?',
+          a: 'Der Gegenspieler-Muskel, der gerade locker lässt und gedehnt wird.'
+        },
+        {
+          type: 'tf',
+          tag: 'Blitzfrage • Richtig oder Falsch?',
+          q: 'Sehnen verbinden den Muskel mit dem Knochen.',
+          answer: true,
+          explain: 'Richtig! Muskel zieht an Sehne → Sehne zieht an Knochen.'
+        },
+        {
+          type: 'mc',
+          tag: 'Verständnis • Arm',
+          q: 'Was passiert mit dem Bizeps, wenn du deinen Arm streckst?',
+          options: ['Er lässt locker, wird gedehnt (länger & dünner).', 'Er zieht sich zusammen (kürzer & dicker).', 'Er drückt den Unterarm nach unten.'],
+          answer: 0,
+          explain: 'Beim Strecken arbeitet der Trizeps; der Bizeps ist der Antagonist und wird gedehnt.'
+        },
+        {
+          type: 'card',
+          tag: 'Aktive Merk-Karte • Wirkungskette',
+          q: 'Nenne die 3 Schritte, wie ein Muskel den Knochen bewegt!',
+          a: '1. Muskel zieht an der Sehne → 2. Sehne zieht am Knochen → 3. Knochen bewegt sich.'
+        },
+        {
+          type: 'tf',
+          tag: 'Blitzfrage • Richtig oder Falsch?',
+          q: 'Beim Loslassen wird ein Muskel wieder länger und dünner.',
+          answer: true,
+          explain: 'Richtig! Wenn er locker lässt und gedehnt wird, wird er länger und dünner.'
+        },
+        {
+          type: 'mc',
+          tag: 'Verständnis • Arm',
+          q: 'Welcher Muskel ist der Strecker am Oberarm?',
+          options: ['Trizeps (hinten)', 'Bizeps (vorne)', 'Oberschenkel-Beuger'],
+          answer: 0,
+          explain: 'Der Trizeps liegt hinten am Oberarm und streckt den Arm.'
+        },
+        {
+          type: 'card',
+          tag: 'Aktive Merk-Karte • Bein vs. Arm',
+          q: 'Was ist am Oberschenkel genau umgekehrt zum Oberarm?',
+          a: 'Am Oberschenkel sitzt der Strecker VORNE und der Beuger HINTEN (am Arm ist es umgekehrt).'
+        }
+      ];
+
+      let mixQueue = [];
+
+      function initMixTrainer() {
+        mixQueue = mixDeckTemplate.map(item => Object.assign({ isRetry: false }, item));
+        document.getElementById('s4ActiveCard').style.display = 'block';
+        document.getElementById('s4DoneCard').style.display = 'none';
+        renderMixCard();
+      }
+
+      function requeueCurrent(card) {
+        const clone = Object.assign({}, card, { isRetry: true });
+        const insertPos = Math.min(2, mixQueue.length);
+        mixQueue.splice(insertPos, 0, clone);
+      }
+
+      function renderMixCard() {
+        if (mixQueue.length === 0) {
+          document.getElementById('s4ActiveCard').style.display = 'none';
+          document.getElementById('s4DoneCard').style.display = 'block';
+          markStationComplete(4);
+          return;
+        }
+
+        const card = mixQueue[0];
+        document.getElementById('s4QueueCount').textContent = `Noch ${mixQueue.length} Karte${mixQueue.length === 1 ? '' : 'n'} bis Meister-Status`;
+        document.getElementById('s4RetryBadge').style.display = card.isRetry ? 'inline-block' : 'none';
+        document.getElementById('s4CardTypeTag').textContent = card.tag;
+        document.getElementById('s4Question').textContent = card.q;
+
+        const area = document.getElementById('s4InteractiveArea');
+        area.innerHTML = '';
+        const fb = document.getElementById('s4Feedback');
+        fb.className = 'feedback-box';
+        document.getElementById('s4NextBtn').style.display = 'none';
+
+        if (card.type === 'mc') {
+          card.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', () => {
+              area.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+              mixQueue.shift();
+              if (idx === card.answer) {
+                btn.classList.add('correct');
+                fb.className = 'feedback-box ok show';
+                fb.innerHTML = '✅ ' + card.explain;
+                addStars(1);
+              } else {
+                btn.classList.add('wrong');
+                fb.className = 'feedback-box bad show';
+                fb.innerHTML = '🔁 Kommt gleich nochmal! ' + card.explain;
+                requeueCurrent(card);
+              }
+              document.getElementById('s4NextBtn').style.display = 'flex';
+            });
+            area.appendChild(btn);
+          });
+        } else if (card.type === 'tf') {
+          const row = document.createElement('div');
+          row.className = 'btn-row';
+          [
+            { label: '✅ Richtig', val: true },
+            { label: '❌ Falsch', val: false }
+          ].forEach(choice => {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-outline';
+            btn.style.flex = '1';
+            btn.textContent = choice.label;
+            btn.addEventListener('click', () => {
+              row.querySelectorAll('button').forEach(b => b.disabled = true);
+              mixQueue.shift();
+              if (choice.val === card.answer) {
+                btn.style.borderColor = 'var(--success)';
+                btn.style.background = 'var(--success-bg)';
+                fb.className = 'feedback-box ok show';
+                fb.innerHTML = '✅ ' + card.explain;
+                addStars(1);
+              } else {
+                btn.style.borderColor = 'var(--error)';
+                btn.style.background = 'var(--error-bg)';
+                fb.className = 'feedback-box bad show';
+                fb.innerHTML = '🔁 Kommt gleich nochmal! ' + card.explain;
+                requeueCurrent(card);
+              }
+              document.getElementById('s4NextBtn').style.display = 'flex';
+            });
+            row.appendChild(btn);
+          });
+          area.appendChild(row);
+        } else if (card.type === 'card') {
+          const revealBtn = document.createElement('button');
+          revealBtn.className = 'btn btn-primary btn-full';
+          revealBtn.textContent = '👀 Antwort aufdecken';
+
+          const ansBox = document.createElement('div');
+          ansBox.className = 'flashcard-answer';
+          ansBox.innerHTML = `<div style="font-size:0.82rem; font-weight:700; color:var(--antagonist); margin-bottom:4px;">ANTWORT:</div><div style="font-weight:700; font-size:1rem;">${card.a}</div>`;
+
+          const rateRow = document.createElement('div');
+          rateRow.className = 'btn-row';
+          rateRow.style.display = 'none';
+
+          const retryBtn = document.createElement('button');
+          retryBtn.className = 'btn btn-outline';
+          retryBtn.style.flex = '1';
+          retryBtn.textContent = 'Nochmal üben 🔁';
+          retryBtn.addEventListener('click', () => {
+            mixQueue.shift();
+            requeueCurrent(card);
+            renderMixCard();
+          });
+
+          const okBtn = document.createElement('button');
+          okBtn.className = 'btn btn-success';
+          okBtn.style.flex = '1';
+          okBtn.textContent = 'Konnte ich sicher ✅';
+          okBtn.addEventListener('click', () => {
+            mixQueue.shift();
+            addStars(1);
+            renderMixCard();
+          });
+
+          rateRow.appendChild(retryBtn);
+          rateRow.appendChild(okBtn);
+
+          revealBtn.addEventListener('click', () => {
+            revealBtn.style.display = 'none';
+            ansBox.classList.add('show');
+            rateRow.style.display = 'flex';
+          });
+
+          area.appendChild(revealBtn);
+          area.appendChild(ansBox);
+          area.appendChild(rateRow);
+        }
+      }
+
+      document.getElementById('s4NextBtn').addEventListener('click', renderMixCard);
+      document.getElementById('s4RestartBtn').addEventListener('click', initMixTrainer);
+      document.getElementById('goToS5Btn').addEventListener('click', () => switchStation(5));
+
+      /* =======================================
+         7. STATION 5: PROBE-TEST & 3-TAGE-PLAN
+         ======================================= */
+      document.getElementById('showModelAnswerBtn').addEventListener('click', () => {
+        document.getElementById('modelAnswerBox').style.display = 'block';
+      });
+
+      document.getElementById('evaluateTestBtn').addEventListener('click', () => {
+        const expected = {
+          t1_a: 'Bizeps', t1_b: 'Beuger', t1_c: 'Trizeps', t1_d: 'Strecker',
+          t2_a: 'Agonist', t2_b: 'Antagonist', t2_c: 'Strecker', t2_d: 'Beuger',
+          t3_a: 'kürzer und dicker', t3_b: 'länger und dünner', t3_c: 'Sehnen'
+        };
+
+        let score = 0;
+        const maxScore = 14; // 11 Lücken + 3 Selbstcheck-Punkte
+
+        Object.keys(expected).forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('correct', 'wrong');
+          if (el.value === expected[id]) {
+            el.classList.add('correct');
+            score++;
+          } else {
+            el.classList.add('wrong');
+          }
+        });
+
+        document.querySelectorAll('.t4-check').forEach(cb => {
+          if (cb.checked) score++;
+        });
+
+        const pct = Math.round((score / maxScore) * 100);
+        const resBox = document.getElementById('testResultBox');
+        resBox.style.display = 'block';
+
+        let title = '';
+        let tip = '';
+        if (pct >= 85) {
+          title = '🌟 1+ bereit! Mega stark!';
+          tip = 'Du hast das Gegenspieler-Prinzip richtig gut drauf. Mach morgen noch kurz 5 Minuten den Mix-Trainer, dann kann nichts mehr schiefgehen.';
+          markStationComplete(5);
+          launchConfetti();
+        } else if (pct >= 60) {
+          title = '👍 Schon richtig gut! Fast 1+!';
+          tip = 'Schau dir die rot markierten Lücken kurz an und wiederhole Station 2 oder 4 noch einmal.';
+          markStationComplete(5);
+        } else {
+          title = '💪 Guter Start – noch eine kurze Runde!';
+          tip = 'Kein Problem! Schau dir Station 1 (Muskel-Labor) und Station 4 (Mix-Trainer) noch einmal an und mach den Probe-Test danach erneut.';
+        }
+
+        resBox.innerHTML = `
+          <h3 style="margin-bottom:6px;">${title} (${pct}%)</h3>
+          <p style="margin:0; font-size:0.95rem;">Du hast <strong>${score} von ${maxScore} Punkten</strong> erreicht. ${tip}</p>
+        `;
+      });
+
+      // 3-Tage-Plan
+      function syncPlanUI() {
+        [1, 2, 3].forEach(day => {
+          const cb = document.getElementById(`planDay${day}`);
+          const card = document.getElementById(`planCard${day}`);
+          cb.checked = !!state.plan[day];
+          card.classList.toggle('checked', cb.checked);
+        });
+      }
+
+      [1, 2, 3].forEach(day => {
+        document.getElementById(`planDay${day}`).addEventListener('change', (e) => {
+          state.plan[day] = e.target.checked;
+          saveState();
+          syncPlanUI();
+        });
+      });
+
+      // Konfetti
+      function launchConfetti() {
+        const colors = ['#F97316', '#2563EB', '#10B981', '#F59E0B', '#EC4899'];
+        for (let i = 0; i < 36; i++) {
+          const el = document.createElement('div');
+          el.className = 'confetti-piece';
+          el.style.left = Math.random() * 100 + 'vw';
+          el.style.background = colors[i % colors.length];
+          el.style.animationDelay = (Math.random() * 0.6) + 's';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3200);
+        }
+      }
+
+      /* =======================================
+         8. MODAL & RESET
+         ======================================= */
+      const modal = document.getElementById('scienceModal');
+      document.getElementById('openScienceBtn').addEventListener('click', () => {
+        modal.classList.add('open');
+        document.getElementById('resetConfirmArea').style.display = 'none';
+      });
+      document.getElementById('closeScienceBtn').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+      document.getElementById('askResetBtn').addEventListener('click', () => {
+        document.getElementById('resetConfirmArea').style.display = 'block';
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        document.getElementById('resetConfirmArea').style.display = 'none';
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(defaultState));
+        saveState();
+        syncPlanUI();
+        switchStation(1);
+        modal.classList.remove('open');
+      });
+
+      /* =======================================
+         9. INITIALISIERUNG
+         ======================================= */
+      updateHeaderUI();
+      updateLab();
+      renderS2Round(1);
+      renderS3Order();
+      renderMaxError();
+      renderS3Why();
+      initMixTrainer();
+      syncPlanUI();
+      switchStation(state.currentStation);
+    })();
+  </script>
+</body>
+</html>
